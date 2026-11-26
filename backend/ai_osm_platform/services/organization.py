@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from ai_osm_platform.db.models import (
+    Assessment,
     EvaluatorAssignment,
     OrganizationProfile,
     Subject,
@@ -135,6 +136,16 @@ def delete_subject_variant(db: Session, variant_id: int) -> None:
             status_code=status.HTTP_409_CONFLICT,
             detail="Remove evaluator assignments before deleting this variant.",
         )
+    assessment_id = db.scalar(
+        select(Assessment.id)
+        .where(Assessment.variant_id == variant_id)
+        .limit(1)
+    )
+    if assessment_id is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This variant has assessment history and cannot be deleted.",
+        )
     db.delete(variant)
     db.commit()
 
@@ -156,6 +167,17 @@ def delete_subject(db: Session, subject_id: int) -> None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Remove evaluator assignments before deleting this subject.",
+        )
+    assessment_id = db.scalar(
+        select(Assessment.id)
+        .join(SubjectVariant, SubjectVariant.id == Assessment.variant_id)
+        .where(SubjectVariant.subject_id == subject_id)
+        .limit(1)
+    )
+    if assessment_id is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This subject has assessment history and cannot be deleted.",
         )
     db.delete(subject)
     db.commit()
@@ -254,6 +276,7 @@ def list_evaluator_assignments(
     return [
         EvaluatorAssignmentRead(
             id=assignment.id,
+            variant_id=variant.id,
             subject_name=subject.name,
             variant_code=variant.code,
         )

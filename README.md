@@ -1,6 +1,6 @@
 # AI OSM Platform
 
-Prototype sign-in and evaluator-invitation flow for the AI-assisted on-screen marking platform. The FastAPI package lives under `backend/ai_osm_platform`; the React application lives under `frontend/`.
+Prototype sign-in, evaluator management, and human-reviewed model-answer workflow for the AI-assisted on-screen marking platform. The FastAPI package lives under `backend/ai_osm_platform`; the React application lives under `frontend/`.
 
 ## Backend layout
 
@@ -20,7 +20,7 @@ backend/ai_osm_platform/
 
 `main.py` creates the FastAPI application and connects the aggregated API router. Version-one endpoint modules are grouped under `api/endpoints/v1/`. On startup, the prototype initializes tables and applies the small `is_active` column migration needed by existing SQLite databases.
 
-Administrators can configure one organization name, create subjects with editable variants (A–D by default), invite evaluators, and assign the same subject variant to multiple evaluators. Removing an evaluator deactivates the account rather than deleting it; existing assignment records remain. Evaluators see a placeholder overview and a read-only list of their assignments.
+Administrators can configure one organization name, create subjects with editable variants (A–D by default), invite evaluators, and assign the same subject variant to multiple evaluators. Removing an evaluator deactivates the account rather than deleting it; existing assignment records remain. Admins and evaluators assigned to a variant can create assessments, upload question papers and context, generate model answers with Gemini, and edit drafts. Only admins can publish reviewed answer sets.
 
 ## What is included
 
@@ -29,12 +29,25 @@ Administrators can configure one organization name, create subjects with editabl
 - Evaluator password activation and later sign-in.
 - A single organization profile, configurable subjects and variants, and evaluator-to-variant assignments.
 - Evaluator deactivation that prevents sign-in while preserving assignments and history.
+- Assessment records linked to subject variants, with original uploads stored in MinIO.
+- Gemini-generated, per-question model answers and marking rubrics with page-relative source regions.
+- Human-editable answer drafts, reviewed status, and admin-only publishing; earlier answer-set versions are retained.
+- Admin-only removal of an assessment and its uploaded files and answer sets, or removal of any individual answer-set version, including published versions.
+- A PDF.js question-paper viewer with SVG question-region highlights.
 - Password hashes stored with bcrypt and API access tokens signed as JWTs.
-- SQLAlchemy persistence with SQLite by default and PostgreSQL support through a database URL. Evaluator paper assignments and role-specific marking tabs are not included yet.
+- SQLAlchemy persistence with SQLite by default and PostgreSQL support through a database URL.
 
 ## Run locally
 
 Copy `.env_example` to `.env` in the project root, then set `AI_OSM_JWT_SECRET` to a generated random value. The prototype admin account is bootstrapped from the `AI_OSM_ADMIN_EMAIL` and `AI_OSM_ADMIN_PASSWORD` environment variables; the password is bcrypt-hashed before it is stored. Never commit `.env`; it is ignored by git.
+
+For answer generation, create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY` in the project-root `.env`. The key is used only by the backend; do not put it in a frontend environment file. Set `AI_OSM_GEMINI_MODEL` to a model available to the configured key (the example defaults to `gemini-4-hydrogen`).
+
+Configure MinIO in the same `.env` with `AI_OSM_MINIO_ENDPOINT`, `AI_OSM_MINIO_ACCESS_KEY`, `AI_OSM_MINIO_SECRET_KEY`, `AI_OSM_MINIO_BUCKET`, and `AI_OSM_MINIO_SECURE`. The endpoint is a host and optional port, such as `localhost:9000`, not a URL. The app creates the configured bucket if it does not exist. Without MinIO credentials, assessment uploads fail with an explicit service error; without a Gemini key, generation is unavailable.
+
+The first version accepts PDF, PNG/JPEG, and DOCX question papers, and those formats plus UTF-8 TXT as context. DOCX files are converted to PDF for preview and model input, so LibreOffice must be installed and available as `AI_OSM_OFFICE_CONVERTER`. Uploads are limited to 25 MB per file, 100 pages per PDF, and five context files by default; the limits can be changed through the `AI_OSM_*` settings in `.env`. TXT files are context-only.
+
+Assessment upload stores originals in MinIO and saves file references, context, model-answer sets, editable rubric data, and validated page-relative overlay coordinates in the SQL database. Gemini receives the uploaded question paper and supporting context for each generation request. The backend asks Google to delete temporary Gemini file uploads after generation. A missing or invalid coordinate produces no PDF highlight; it does not block saving or reviewing the answer. Generated answers and locations are suggestions and must be checked by a human before marking reviewed. Admins publish reviewed sets; publishing a newer set preserves the previous one as superseded.
 
 From the project root, install the Python package and start the API:
 

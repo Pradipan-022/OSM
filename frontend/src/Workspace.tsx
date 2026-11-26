@@ -1,6 +1,10 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 import { api } from "./api";
+import {
+  adminVariantOptions,
+  AssessmentWorkspace,
+} from "./AssessmentWorkspace";
 import type {
   Assignment,
   EvaluatorInvite,
@@ -10,7 +14,13 @@ import type {
   User,
 } from "./types";
 
-type AdminTab = "overview" | "profile" | "subjects" | "evaluators" | "assignments";
+type AdminTab =
+  | "overview"
+  | "profile"
+  | "subjects"
+  | "evaluators"
+  | "assignments"
+  | "model-answers";
 type Mutation = <T>(
   operation: () => Promise<T>,
   successMessage: string,
@@ -22,6 +32,7 @@ const adminTabs: { id: AdminTab; label: string; icon: string }[] = [
   { id: "subjects", label: "Subjects & variants", icon: "▧" },
   { id: "evaluators", label: "Evaluators", icon: "♙" },
   { id: "assignments", label: "Assignments", icon: "⇄" },
+  { id: "model-answers", label: "Model answers", icon: "✦" },
 ];
 
 function AppHeader({ user, onSignOut }: { user: User; onSignOut: () => void }) {
@@ -260,6 +271,13 @@ export function AdminWorkspace({
               }
             />
           )}
+          {tab === "model-answers" && (
+            <AssessmentWorkspace
+              variants={adminVariantOptions(data.subjects)}
+              canPublish
+              canDelete
+            />
+          )}
         </section>
       </div>
     </main>
@@ -273,6 +291,7 @@ function tabDescription(tab: AdminTab): string {
     subjects: "Create subjects and manage the paper variants evaluators will review.",
     evaluators: "Invite evaluators and manage their access.",
     assignments: "Assign subject variants to one or more evaluators.",
+    "model-answers": "Generate, review, and publish model answers for assessment papers.",
   };
   return descriptions[tab];
 }
@@ -643,7 +662,7 @@ export function EvaluatorWorkspace({
   user: User;
   onSignOut: () => void;
 }) {
-  const [tab, setTab] = useState<"overview" | "assignments">("overview");
+  const [tab, setTab] = useState<"overview" | "assignments" | "model-answers">("overview");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [assignments, setAssignments] = useState<MyAssignment[]>([]);
   const [error, setError] = useState("");
@@ -677,6 +696,7 @@ export function EvaluatorWorkspace({
           <nav id="evaluator-sidebar-navigation" aria-label="Evaluator sections">
             <button type="button" className={`sidebar-link ${tab === "overview" ? "selected" : ""}`} aria-label="Overview" title="Overview" onClick={() => setTab("overview")}><span className="sidebar-icon" aria-hidden="true">⌂</span><span className="sidebar-label">Overview</span></button>
             <button type="button" className={`sidebar-link ${tab === "assignments" ? "selected" : ""}`} aria-label="My assignments" title="My assignments" onClick={() => setTab("assignments")}><span className="sidebar-icon" aria-hidden="true">⇄</span><span className="sidebar-label">My assignments</span><span className="nav-count">{assignments.length}</span></button>
+            <button type="button" className={`sidebar-link ${tab === "model-answers" ? "selected" : ""}`} aria-label="Model answers" title="Model answers" onClick={() => setTab("model-answers")}><span className="sidebar-icon" aria-hidden="true">✦</span><span className="sidebar-label">Model answers</span></button>
           </nav>
           <div className="sidebar-footer"><span className="sidebar-status-dot" />Evaluator workspace</div>
         </aside>
@@ -685,17 +705,26 @@ export function EvaluatorWorkspace({
             <div className="profile-strip-copy"><span className="profile-strip-icon">⇄</span><div><span className="profile-strip-label">ASSIGNED WORK</span><strong>{assignments.length} subject variants</strong></div></div>
             <button type="button" className="quiet-button" onClick={() => setTab("assignments")}>View assignments <span aria-hidden="true">→</span></button>
           </div>
-          <div className="workspace-page-heading"><div><p className="eyebrow">EVALUATOR WORKSPACE</p><h1>{tab === "overview" ? "Overview" : "My assignments"}</h1><p>{tab === "overview" ? "Your assigned work and updates will appear here." : "Subject variants assigned to you by the administrator."}</p></div><span className="role-pill">Evaluator</span></div>
+          <div className="workspace-page-heading"><div><p className="eyebrow">EVALUATOR WORKSPACE</p><h1>{tab === "overview" ? "Overview" : tab === "assignments" ? "My assignments" : "Model answers"}</h1><p>{tab === "overview" ? "Your assigned work and updates will appear here." : tab === "assignments" ? "Subject variants assigned to you by the administrator." : "Generate and review model answers for your assigned variants."}</p></div><span className="role-pill">Evaluator</span></div>
           {error && <p className="workspace-alert error" role="alert">{error}</p>}
           {tab === "overview" ? (
             <section className="welcome-panel evaluator-welcome">
               <span className="welcome-mark">✦</span>
               <div><p className="eyebrow">WELCOME</p><h2>Welcome to OSM</h2><p>Your workspace is ready. This overview will grow as evaluation tools are added.</p></div>
             </section>
-          ) : assignments.length === 0 ? (
+          ) : tab === "assignments" && assignments.length === 0 ? (
             <section className="panel"><EmptyState title="No assignments yet" detail="Your administrator will assign subject variants to you here." /></section>
-          ) : (
+          ) : tab === "assignments" ? (
             <section className="panel"><div className="list-heading"><div><h2>Assigned subject variants</h2><p>{assignments.length} assignments</p></div></div><ul className="evaluator-list">{assignments.map((assignment) => <li key={assignment.id}><span className="evaluator-avatar">▧</span><div className="assignment-summary"><strong>{assignment.subject_name} <span>·</span> Variant {assignment.variant_code}</strong><small>Assigned to your account</small></div><span className="status-pill active">Assigned</span></li>)}</ul></section>
+          ) : (
+            <AssessmentWorkspace
+              variants={assignments.map((assignment) => ({
+                id: assignment.variant_id,
+                label: `${assignment.subject_name} · Variant ${assignment.variant_code}`,
+              }))}
+              canPublish={false}
+              canDelete={false}
+            />
           )}
         </section>
       </div>

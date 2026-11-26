@@ -90,5 +90,6 @@ class AssignmentRead(BaseModel):
 
 class EvaluatorAssignmentRead(BaseModel):
     id: int
+    variant_id: int
     subject_name: str
     variant_code: str
