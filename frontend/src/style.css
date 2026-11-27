@@ -412,6 +412,35 @@ h1, h2, p { margin-top: 0; }
 .question-region-overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .question-region-overlay rect { fill: rgba(255,207,69,.19); stroke: #f5c84f; stroke-width: 5; vector-effect: non-scaling-stroke; }
 .pdf-page-number { position: absolute; right: 7px; bottom: 7px; padding: 4px 6px; border-radius: 4px; color: #f7f1ff; background: rgba(20,14,30,.76); font-size: 8px; }
+.answer-evaluation-workspace { display: grid; gap: 12px; min-width: 0; }
+.answer-evaluation-history, .answer-evaluation-upload, .answer-evaluation-paper, .answer-evaluation-text { padding: 18px; min-width: 0; }
+.answer-evaluation-records { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.answer-evaluation-record { display: grid; gap: 5px; max-width: 280px; padding: 9px 11px; border: 1px solid rgba(209,193,238,.12); border-radius: 8px; background: rgba(255,255,255,.025); color: inherit; text-align: left; }
+.answer-evaluation-record:hover, .answer-evaluation-record.selected { border-color: rgba(190,160,255,.4); background: rgba(145,102,233,.1); }
+.answer-evaluation-record strong { overflow: hidden; color: #e6deef; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.answer-evaluation-record small { color: #92889f; font-size: 9px; }
+.answer-evaluation-upload { display: grid; gap: 9px; }
+.answer-evaluation-upload h2 { margin: 0 0 5px; font-size: 13px; }
+.answer-evaluation-upload p { margin: 0; color: #9c92ad; font-size: 9px; }
+.answer-evaluation-upload input[type="file"] { height: auto; min-height: 40px; padding: 8px; }
+.answer-evaluation-upload select { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid rgba(209,193,238,.15); border-radius: 8px; outline: none; background: rgba(13,11,20,.43); color: #f5f0ff; font: inherit; font-size: 10px; }
+.answer-evaluation-upload select:focus { border-color: #a77cff; box-shadow: 0 0 0 3px rgba(147,102,255,.13); }
+.answer-evaluation-upload select option { color: #f5f0ff; background: #211a2d; }
+.answer-evaluation-upload-actions { display: flex; justify-content: flex-end; }
+.answer-evaluation-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, .92fr); align-items: start; gap: 12px; }
+.answer-evaluation-paper, .answer-evaluation-text { display: grid; gap: 10px; }
+.answer-evaluation-pdf-viewer { display: grid; grid-template-columns: 94px minmax(0, 1fr); gap: 10px; min-width: 0; }
+.answer-evaluation-thumbnails { display: grid; align-content: start; gap: 8px; max-height: 72vh; overflow-y: auto; padding-right: 3px; }
+.answer-evaluation-thumbnail { display: grid; justify-items: center; gap: 4px; padding: 5px; border: 1px solid rgba(209,193,238,.12); border-radius: 6px; background: rgba(255,255,255,.025); color: #a99db8; font-size: 8px; }
+.answer-evaluation-thumbnail.selected { border-color: #a77cff; background: rgba(145,102,233,.14); color: #e5d7ff; }
+.answer-evaluation-thumbnail canvas { display: block; max-width: 100%; height: auto; background: #fff; }
+.answer-evaluation-pdf-main { display: flex; justify-content: center; min-width: 0; min-height: 45vh; max-height: 72vh; overflow: auto; padding: 8px; border: 1px solid rgba(209,193,238,.09); border-radius: 8px; background: rgba(8,7,12,.5); }
+.answer-evaluation-pdf-main canvas { display: block; width: 100%; height: auto; align-self: flex-start; background: #fff; }
+.answer-evaluation-text textarea { width: 100%; min-height: 58vh; resize: vertical; padding: 12px; border: 1px solid rgba(209,193,238,.15); border-radius: 8px; outline: none; background: rgba(13,11,20,.43); color: #f5f0ff; font: inherit; font-size: 10px; line-height: 1.65; white-space: pre-wrap; }
+.answer-evaluation-text textarea:focus { border-color: #a77cff; box-shadow: 0 0 0 3px rgba(147,102,255,.13); }
+.answer-evaluation-text textarea:disabled { opacity: .85; }
+.answer-evaluation-approve-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.answer-evaluation-approved { margin: 0; color: #a9efd1; font-size: 9px; }
 .status-pill.draft { color: #e8c78b; background: rgba(179,132,52,.13); border: 1px solid rgba(226,181,99,.13); }
 .status-pill.reviewed { color: #bfd9ff; background: rgba(76,124,191,.16); border: 1px solid rgba(142,184,245,.16); }
 .status-pill.published { color: #a9efd1; background: rgba(47,151,108,.17); border: 1px solid rgba(117,220,174,.12); }
@@ -420,6 +449,7 @@ h1, h2, p { margin-top: 0; }
 @media (max-width: 1100px) {
   .assessment-split { grid-template-columns: minmax(0, 1fr); }
   .assessment-paper-panel { position: static; }
+  .answer-evaluation-split { grid-template-columns: minmax(0, 1fr); }
   .pdf-pages, .paper-image-page { max-height: 65vh; }
 }
 @media (max-width: 700px) {
@@ -428,6 +458,9 @@ h1, h2, p { margin-top: 0; }
   .assessment-list-copy { min-width: calc(100% - 60px); }
   .assessment-context-actions { justify-content: stretch; }
   .assessment-context-actions button { flex: 1; }
+  .answer-evaluation-pdf-viewer { grid-template-columns: 68px minmax(0, 1fr); }
+  .answer-evaluation-thumbnails { max-height: 60vh; }
+  .answer-evaluation-approve-actions { align-items: stretch; flex-direction: column; }
   .answer-question-list { max-height: none; }
   .rubric-row { grid-template-columns: minmax(0, 1fr) 56px; }
   .rubric-row .danger-link { justify-self: start; }

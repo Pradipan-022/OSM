@@ -36,7 +36,13 @@ JWT_SECRET = _required_setting("AI_OSM_JWT_SECRET")
 JWT_LIFETIME_MINUTES = int(os.getenv("AI_OSM_JWT_LIFETIME_MINUTES", "60"))
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip() or None
-GEMINI_MODEL = os.getenv("AI_OSM_GEMINI_MODEL", "gemini-4-hydrogen").strip()
+GEMINI_MODEL = os.getenv("AI_OSM_GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip() or None
+GROQ_MODEL = os.getenv(
+    "AI_OSM_GROQ_MODEL",
+    os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b"),
+).strip()
 
 MINIO_ENDPOINT = os.getenv("AI_OSM_MINIO_ENDPOINT", "localhost:9000").strip()
 MINIO_ACCESS_KEY = os.getenv("AI_OSM_MINIO_ACCESS_KEY", "").strip() or None

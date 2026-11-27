@@ -115,3 +115,21 @@ export type AssessmentDetail = {
   assets: AssessmentAsset[];
   answer_sets: AnswerSet[];
 };
+
+export type AnswerEvaluationSummary = {
+  id: number;
+  original_filename: string;
+  page_count: number;
+  approved_by: string;
+  created_at: string;
+};
+
+export type AnswerEvaluation = AnswerEvaluationSummary & {
+  extracted_text: string;
+  content_url: string;
+};
+
+export type ExtractedPageText = {
+  page_number: number;
+  text: string;
+};

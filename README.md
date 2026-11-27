@@ -33,6 +33,7 @@ Administrators can configure one organization name, create subjects with editabl
 - Gemini-generated, per-question model answers and marking rubrics with page-relative source regions.
 - Human-editable answer drafts, reviewed status, and admin-only publishing; earlier answer-set versions are retained.
 - Admin-only removal of an assessment and its uploaded files and answer sets, or removal of any individual answer-set version, including published versions.
+- An admin-only answer evaluation workspace that transcribes answer-script PDFs with Google (Gemma) or Groq, allows human edits, and saves approved transcriptions.
 - A PDF.js question-paper viewer with SVG question-region highlights.
 - Password hashes stored with bcrypt and API access tokens signed as JWTs.
 - SQLAlchemy persistence with SQLite by default and PostgreSQL support through a database URL.
@@ -41,7 +42,9 @@ Administrators can configure one organization name, create subjects with editabl
 
 Copy `.env_example` to `.env` in the project root, then set `AI_OSM_JWT_SECRET` to a generated random value. The prototype admin account is bootstrapped from the `AI_OSM_ADMIN_EMAIL` and `AI_OSM_ADMIN_PASSWORD` environment variables; the password is bcrypt-hashed before it is stored. Never commit `.env`; it is ignored by git.
 
-For answer generation, create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY` in the project-root `.env`. The key is used only by the backend; do not put it in a frontend environment file. Set `AI_OSM_GEMINI_MODEL` to a model available to the configured key (the example defaults to `gemini-4-hydrogen`).
+For answer generation and Google answer-text extraction, create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY` in the project-root `.env`. The key is used only by the backend; do not put it in a frontend environment file. Set `AI_OSM_GEMINI_MODEL` to a model available to the configured key (the example defaults to `gemma-4-31b-it`).
+
+For Groq answer-script transcription, set `GROQ_API_KEY` and `GROQ_MODEL` in the project-root `.env`. The admin-only evaluation tab lets you choose Google (Gemma) or Groq and sends rendered PDF page images to the selected provider in batches; extracted text can be edited before approval. `GROQ_MODEL` defaults to `qwen/qwen3.8-27b`; `AI_OSM_GROQ_MODEL` can also be used and takes precedence.
 
 Configure MinIO in the same `.env` with `AI_OSM_MINIO_ENDPOINT`, `AI_OSM_MINIO_ACCESS_KEY`, `AI_OSM_MINIO_SECRET_KEY`, `AI_OSM_MINIO_BUCKET`, and `AI_OSM_MINIO_SECURE`. The endpoint is a host and optional port, such as `localhost:9000`, not a URL. The app creates the configured bucket if it does not exist. Without MinIO credentials, assessment uploads fail with an explicit service error; without a Gemini key, generation is unavailable.
 

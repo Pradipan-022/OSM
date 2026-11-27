@@ -5,6 +5,7 @@ import {
   adminVariantOptions,
   AssessmentWorkspace,
 } from "./AssessmentWorkspace";
+import { AnswerEvaluationWorkspace } from "./AnswerEvaluationWorkspace";
 import type {
   Assignment,
   EvaluatorInvite,
@@ -20,7 +21,8 @@ type AdminTab =
   | "subjects"
   | "evaluators"
   | "assignments"
-  | "model-answers";
+  | "model-answers"
+  | "answer-evaluation";
 type Mutation = <T>(
   operation: () => Promise<T>,
   successMessage: string,
@@ -33,6 +35,7 @@ const adminTabs: { id: AdminTab; label: string; icon: string }[] = [
   { id: "evaluators", label: "Evaluators", icon: "♙" },
   { id: "assignments", label: "Assignments", icon: "⇄" },
   { id: "model-answers", label: "Model answers", icon: "✦" },
+  { id: "answer-evaluation", label: "Answer evaluation", icon: "▤" },
 ];
 
 function AppHeader({ user, onSignOut }: { user: User; onSignOut: () => void }) {
@@ -278,6 +281,7 @@ export function AdminWorkspace({
               canDelete
             />
           )}
+          {tab === "answer-evaluation" && <AnswerEvaluationWorkspace />}
         </section>
       </div>
     </main>
@@ -292,6 +296,7 @@ function tabDescription(tab: AdminTab): string {
     evaluators: "Invite evaluators and manage their access.",
     assignments: "Assign subject variants to one or more evaluators.",
     "model-answers": "Generate, review, and publish model answers for assessment papers.",
+    "answer-evaluation": "Extract answer-script text and approve the reviewed transcription.",
   };
   return descriptions[tab];
 }

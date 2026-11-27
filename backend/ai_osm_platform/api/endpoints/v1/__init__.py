@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from ai_osm_platform.api.endpoints.v1 import (
     admin,
+    answer_evaluations,
     assessments,
     assignments,
     auth,
@@ -13,6 +14,11 @@ from ai_osm_platform.api.endpoints.v1 import (
 
 router = APIRouter()
 router.include_router(health.router, tags=["health"])
+router.include_router(
+    answer_evaluations.router,
+    prefix="/admin/answer-evaluations",
+    tags=["answer evaluation"],
+)
 router.include_router(assessments.router, prefix="/assessments", tags=["assessments"])
 router.include_router(auth.router, prefix="/auth", tags=["authentication"])
 router.include_router(admin.router, prefix="/admin", tags=["administration"])

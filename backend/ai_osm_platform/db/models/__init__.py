@@ -1,3 +1,4 @@
+from ai_osm_platform.db.models.answer_evaluation import AnswerEvaluation
 from ai_osm_platform.db.models.assessment import (
     AnswerItem,
     AnswerSet,
@@ -13,6 +14,7 @@ from ai_osm_platform.db.models.organization import (
 from ai_osm_platform.db.models.user import User
 
 __all__ = [
+    "AnswerEvaluation",
     "AnswerItem",
     "AnswerSet",
     "Assessment",
