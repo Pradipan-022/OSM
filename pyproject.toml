@@ -6,9 +6,12 @@ readme = "README.md"
 authors = [
     { name = "Pradipan-022", email = "pradipan222@gmail.com" }
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 dependencies = [
+    "aiosqlite>=0.20.0",
+    "asyncpg>=0.30.0",
     "bcrypt>=4.2.0",
+    "boto3>=1.35.0",
     "email-validator>=2.2.0",
     "fastapi[standard]>=0.115.0",
     "google-genai>=3.6.1",
@@ -18,17 +21,18 @@ dependencies = [
     "pyjwt>=2.10.0",
     "pypdf>=7.1.1",
     "python-dotenv>=1.0.1",
-    "sqlalchemy>=2.0.36",
+    "pydantic-settings>=2.6.1",
+    "sqlalchemy[asyncio]>=2.0.36",
     "uvicorn[standard]>=0.32.0",
+    "pymupdf>=1.24.0,<2.0.0",
+    "pillow>=10.4.0",
+    "python-multipart>=0.0.20",
 ]
-
-[project.scripts]
-ai-osm-platform = "ai_osm_platform.cli:run"
 
 [build-system]
 requires = ["uv_build>=0.12.21,<0.13.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = "ai_osm_platform"
+module-name = "app"
 module-root = "backend"
