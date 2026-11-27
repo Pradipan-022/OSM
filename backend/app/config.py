@@ -37,6 +37,10 @@ class Settings(BaseSettings):
             "AI_OSM_JWT_LIFETIME_MINUTES",
         ),
     )
+    CORS_ORIGINS: list[str] = Field(
+        default=["http://localhost:5173", "http://127.0.0.1:5173"],
+        validation_alias=AliasChoices("CORS_ORIGINS", "AI_OSM_CORS_ORIGINS"),
+    )
     DATABASE_URL: SecretStr = Field(
         default=SecretStr("sqlite+aiosqlite:///./app.db"),
         validation_alias=AliasChoices("DATABASE_URL", "AI_OSM_DATABASE_URL"),

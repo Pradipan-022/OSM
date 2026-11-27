@@ -22,6 +22,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
         )}
         <button
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
           className="icon-button sidebar-toggle"
           onClick={onToggle}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}

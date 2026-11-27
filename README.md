@@ -67,7 +67,7 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal (normally `http://localhost:5173`). Sign in with `admin@gmail.com` / `admin123`, create an evaluator invite, and share the displayed one-time setup code with that evaluator. The evaluator selects **Set your password**, enters their invited email and code, creates a password, and then signs in.
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The frontend opens directly to the Answer Sheet Ingestion dashboard; no sign-in screen or credentials are required to access it. The admin and evaluator account features described above are separate backend capabilities.
 
 By default, the SQLite database is created at `instance/osm.db`. SQLAlchemy creates the tables during application startup. For ongoing schema changes in a deployed environment, add and apply database migrations rather than relying on startup table creation.
 

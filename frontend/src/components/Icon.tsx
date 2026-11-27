@@ -12,7 +12,11 @@ export type IconName =
   | "inbox"
   | "layers"
   | "menu"
+  | "maximize"
+  | "minus"
   | "more"
+  | "plus"
+  | "rotate"
   | "sparkles"
   | "upload"
   | "x";
@@ -46,11 +50,24 @@ const paths: Record<IconName, React.ReactNode> = {
     </>
   ),
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+  maximize: (
+    <>
+      <path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" />
+    </>
+  ),
+  minus: <path d="M5 12h14" />,
   more: (
     <>
       <circle cx="5" cy="12" r="1" />
       <circle cx="12" cy="12" r="1" />
       <circle cx="19" cy="12" r="1" />
+    </>
+  ),
+  plus: <path d="M12 5v14m-7-7h14" />,
+  rotate: (
+    <>
+      <path d="M20 7v5h-5" />
+      <path d="M20 12a8 8 0 1 0 2 5.3" />
     </>
   ),
   sparkles: (
