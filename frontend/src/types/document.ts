@@ -1,5 +1,6 @@
 export type ExtractionBlockType = "txt" | "eq" | "diag" | "sketch";
 export type DocumentStatus = "ingested" | "extracting" | "extracted" | "failed";
+export type DocumentViewMode = "blocks" | "unified";
 export type NormalizedBBox = [number, number, number, number];
 
 export interface ExtractionBlock {

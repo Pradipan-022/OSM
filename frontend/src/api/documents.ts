@@ -67,3 +67,25 @@ export async function fetchDocument(docId: string): Promise<DocumentDetail> {
   }
   return (await response.json()) as DocumentDetail;
 }
+
+export async function extractDocument(
+  docId: string,
+  options?: { pageNumber?: number; provider?: "gemini" | "groq" },
+): Promise<DocumentDetail> {
+  const query = new URLSearchParams();
+  if (options?.pageNumber !== undefined) {
+    query.set("page_number", String(options.pageNumber));
+  }
+  if (options?.provider) {
+    query.set("provider", options.provider);
+  }
+  const queryString = query.size > 0 ? `?${query.toString()}` : "";
+  const response = await fetch(
+    `${API_BASE_URL}/api/documents/${encodeURIComponent(docId)}/extract${queryString}`,
+    { method: "POST" },
+  );
+  if (!response.ok) {
+    throw new Error(errorMessage(await response.text(), response.status));
+  }
+  return (await response.json()) as DocumentDetail;
+}

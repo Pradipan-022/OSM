@@ -4,22 +4,33 @@ import asyncio
 import logging
 import re
 from pathlib import PurePosixPath
+from typing import Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+    status,
+)
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..config import settings
 from ..database import get_db
-from ..models import Document, DocumentPage
+from ..models import Document, DocumentPage, ExtractionBlock
 from ..schemas import (
     BlockOut,
     DocumentDetailOut,
     DocumentSummaryOut,
     PageOut,
 )
+from ..services.extractor import extract_page_blocks, store_sketch_crop
 from ..services.ingestion import normalize_to_pages
 from ..services.storage import MinioStorageService
 
@@ -117,6 +128,41 @@ async def _document_detail_out(
         created_at=document.created_at,
         pages=list(pages),
     )
+
+
+async def _ensure_sketch_crops(
+    document: Document,
+    db: AsyncSession,
+    storage: MinioStorageService,
+) -> None:
+    """Create missing stored crops for sketches detected by an earlier extraction."""
+
+    page_images: dict[str, bytes] = {}
+    updated = False
+    for page in document.pages:
+        for block in page.blocks:
+            if block.block_type == "diag" and not block.markdown_content.strip():
+                block.block_type = "sketch"
+                block.markdown_content = ""
+                updated = True
+            if block.block_type != "sketch" or block.crop_storage_key is not None:
+                continue
+            if page.image_storage_key not in page_images:
+                page_images[page.image_storage_key] = await asyncio.to_thread(
+                    storage.download_bytes,
+                    page.image_storage_key,
+                )
+            block.crop_storage_key = await store_sketch_crop(
+                png_bytes=page_images[page.image_storage_key],
+                bbox=block.bbox,
+                doc_id=document.id,
+                page_number=page.page_number,
+                block_index=block.order_index,
+                storage=storage,
+            )
+            updated = True
+    if updated:
+        await db.commit()
 
 
 @router.post(
@@ -243,7 +289,123 @@ async def get_document(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Document not found.",
         )
+    await _ensure_sketch_crops(document, db, storage)
     return await _document_detail_out(document, storage)
+
+
+@router.post("/{doc_id}/extract", response_model=DocumentDetailOut)
+async def extract_document(
+    doc_id: str,
+    page_number: int | None = Query(default=None, ge=1),
+    provider: Literal["gemini", "groq"] | None = None,
+    db: AsyncSession = Depends(get_db),
+    storage: MinioStorageService = Depends(get_storage_service),
+) -> DocumentDetailOut:
+    """Extract one or all pages and return fresh page and crop URLs."""
+
+    statement = (
+        select(Document)
+        .where(Document.id == doc_id)
+        .options(selectinload(Document.pages).selectinload(DocumentPage.blocks))
+    )
+    result = await db.execute(statement)
+    document = result.scalar_one_or_none()
+    if document is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document not found.",
+        )
+
+    target_pages = sorted(
+        (
+            page
+            for page in document.pages
+            if page_number is None or page.page_number == page_number
+        ),
+        key=lambda page: page.page_number,
+    )
+    if not target_pages:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Page {page_number} was not found in this document.",
+        )
+
+    document.status = "extracting"
+    await db.commit()
+    semaphore = asyncio.Semaphore(settings.LLM_MAX_CONCURRENCY)
+
+    async def extract_target_page(
+        page: DocumentPage,
+    ) -> tuple[DocumentPage, list[ExtractionBlock]]:
+        async with semaphore:
+            png_bytes = await asyncio.to_thread(
+                storage.download_bytes,
+                page.image_storage_key,
+            )
+            blocks = await extract_page_blocks(
+                png_bytes=png_bytes,
+                page_id=page.id,
+                doc_id=document.id,
+                page_number=page.page_number,
+                storage=storage,
+                provider_override=provider,
+            )
+        return page, blocks
+
+    results = await asyncio.gather(
+        *(extract_target_page(page) for page in target_pages),
+        return_exceptions=True,
+    )
+    failures = [result for result in results if isinstance(result, BaseException)]
+    if failures:
+        for error in failures:
+            if isinstance(error, asyncio.CancelledError):
+                raise error
+            logger.error(
+                "Extraction failed for document %s (%s)",
+                doc_id,
+                type(error).__name__,
+            )
+        await db.rollback()
+        document.status = "failed"
+        await db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Extraction failed for one or more pages using the configured providers.",
+        )
+
+    for result in results:
+        if isinstance(result, BaseException):
+            continue
+        page, blocks = result
+        page.blocks.clear()
+        page.blocks.extend(blocks)
+    document.status = "extracted"
+    try:
+        await db.commit()
+    except Exception as error:
+        await db.rollback()
+        logger.error(
+            "Could not save extraction for document %s (%s)",
+            doc_id,
+            type(error).__name__,
+        )
+        failed_document = await db.get(Document, doc_id)
+        if failed_document is not None:
+            failed_document.status = "failed"
+            await db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Extraction results could not be saved.",
+        ) from error
+
+    refreshed = await db.execute(
+        select(Document)
+        .where(Document.id == doc_id)
+        .options(selectinload(Document.pages).selectinload(DocumentPage.blocks))
+    )
+    updated_document = refreshed.scalar_one()
+    return await _document_detail_out(updated_document, storage)
 
 
 @router.delete(

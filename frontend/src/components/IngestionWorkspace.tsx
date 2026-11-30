@@ -4,8 +4,13 @@ import type {
   DragEvent,
   KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import { uploadDocument } from "../api/documents";
-import type { DocumentDetail, DocumentPage, ExtractionBlock } from "../types/document";
+import { extractDocument, uploadDocument } from "../api/documents";
+import type {
+  DocumentDetail,
+  DocumentPage,
+  DocumentViewMode,
+  ExtractionBlock,
+} from "../types/document";
 import DocumentCanvas from "./DocumentCanvas";
 import HoverThumbnailDrawer from "./HoverThumbnailDrawer";
 import Icon from "./Icon";
@@ -74,10 +79,13 @@ export default function IngestionWorkspace({
   const drawerCloseTimerRef = useRef<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isExtracting, setIsExtracting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [extractionError, setExtractionError] = useState<string | null>(null);
   const [activePageNumber, setActivePageNumber] = useState(1);
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<DocumentViewMode>("blocks");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [sampleBlocksByPage, setSampleBlocksByPage] = useState<
     Record<string, ExtractionBlock[]>
@@ -136,6 +144,7 @@ export default function IngestionWorkspace({
 
   const handleUpload = async (file: File) => {
     setUploadError(null);
+    setExtractionError(null);
     setUploadProgress(0);
 
     const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
@@ -158,6 +167,30 @@ export default function IngestionWorkspace({
       );
     } finally {
       setIsUploading(false);
+    }
+  };
+
+  const handleExtraction = async (
+    pageNumber?: number,
+    provider?: "gemini" | "groq",
+  ) => {
+    if (!document || isExtracting) return;
+    setIsExtracting(true);
+    setExtractionError(null);
+    try {
+      const extractedDocument = await extractDocument(document.id, {
+        pageNumber,
+        provider,
+      });
+      setSampleBlocksByPage({});
+      setActiveBlockId(null);
+      onDocumentLoaded(extractedDocument);
+    } catch (error) {
+      setExtractionError(
+        error instanceof Error ? error.message : "The document could not be extracted.",
+      );
+    } finally {
+      setIsExtracting(false);
     }
   };
 
@@ -213,6 +246,11 @@ export default function IngestionWorkspace({
       setActiveBlockId(null);
     };
 
+    const changeViewMode = (nextViewMode: DocumentViewMode) => {
+      setViewMode(nextViewMode);
+      if (nextViewMode === "unified") setActiveBlockId(null);
+    };
+
     return (
       <div className="split-workspace" id="answer-sheet-ingestion">
         <div className="split-pane left-document-pane">
@@ -225,7 +263,11 @@ export default function IngestionWorkspace({
                 onSelectBlock={setActiveBlockId}
                 onThumbnailTriggerEnter={openDrawer}
                 onThumbnailTriggerLeave={scheduleDrawerClose}
-                page={currentPage}
+                page={
+                  viewMode === "unified"
+                    ? { ...currentPage, blocks: [] }
+                    : currentPage
+                }
                 totalPages={document.page_count}
               />
               <HoverThumbnailDrawer
@@ -255,11 +297,17 @@ export default function IngestionWorkspace({
               <MarkdownViewer
                 activeBlockId={activeBlockId}
                 documentStatus={document.status}
+                extractionError={extractionError}
                 hasSampleBlocks={sampleBlocks !== undefined}
+                isExtracting={isExtracting}
+                onExtract={handleExtraction}
                 onClearSampleBlocks={clearSampleBlocks}
                 onLoadSampleBlocks={loadSampleBlocks}
                 onSelectBlock={setActiveBlockId}
+                pageCount={document.page_count}
                 page={currentPage}
+                viewMode={viewMode}
+                onViewModeChange={changeViewMode}
               />
             </Suspense>
           </div>

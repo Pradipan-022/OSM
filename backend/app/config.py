@@ -1,6 +1,7 @@
 """Application settings loaded from environment variables and the project .env file."""
 
 from pathlib import Path
+from typing import Literal
 
 from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -77,8 +78,42 @@ class Settings(BaseSettings):
         default="gemma-4-31b-it",
         validation_alias=AliasChoices("GEMINI_MODEL", "AI_OSM_GEMINI_MODEL"),
     )
+    GEMINI_API_BASE: str = Field(
+        default="https://generativelanguage.googleapis.com/v1beta",
+        validation_alias=AliasChoices("GEMINI_API_BASE", "AI_OSM_GEMINI_API_BASE"),
+    )
     GROQ_API_KEY: SecretStr = SecretStr("")
-    GROQ_MODEL: str = "qwen/qwen3.8-27b"
+    GROQ_MODEL: str = Field(
+        default="qwen/qwen3.8-27b",
+        validation_alias=AliasChoices("GROQ_MODEL", "AI_OSM_GROQ_MODEL"),
+    )
+    GROQ_API_BASE: str = Field(
+        default="https://api.groq.com/openai/v1",
+        validation_alias=AliasChoices("GROQ_API_BASE", "AI_OSM_GROQ_API_BASE"),
+    )
+    LLM_PRIMARY_PROVIDER: Literal["gemini", "groq"] = Field(
+        default="gemini",
+        validation_alias=AliasChoices(
+            "LLM_PRIMARY_PROVIDER",
+            "AI_OSM_LLM_PRIMARY_PROVIDER",
+        ),
+    )
+    LLM_TIMEOUT_SECONDS: float = Field(
+        default=45.0,
+        gt=0,
+        validation_alias=AliasChoices(
+            "LLM_TIMEOUT_SECONDS",
+            "AI_OSM_LLM_TIMEOUT_SECONDS",
+        ),
+    )
+    LLM_MAX_CONCURRENCY: int = Field(
+        default=2,
+        gt=0,
+        validation_alias=AliasChoices(
+            "LLM_MAX_CONCURRENCY",
+            "AI_OSM_LLM_MAX_CONCURRENCY",
+        ),
+    )
     LLM_API_URL: str = ""
     LLM_API_KEY: SecretStr = SecretStr("")
     LLM_MODEL: str = ""

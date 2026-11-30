@@ -2133,12 +2133,70 @@ h1 {
   font-weight: 600;
 }
 
+.viewer-mode-toggle {
+  display: inline-flex;
+  min-height: 27px;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid rgba(187, 157, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(15, 11, 22, 0.72);
+  box-shadow: inset 0 1px 5px rgba(0, 0, 0, 0.24);
+}
+
+.viewer-mode-toggle button {
+  min-height: 22px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  color: #978ba9;
+  background: transparent;
+  cursor: pointer;
+  font-size: 8px;
+  white-space: nowrap;
+  transition: color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+
+.viewer-mode-toggle button.is-active {
+  color: #e5d9ff;
+  background: linear-gradient(135deg, rgba(132, 98, 197, 0.34), rgba(91, 62, 137, 0.28));
+  box-shadow: inset 0 0 0 1px rgba(190, 168, 255, 0.2);
+}
+
+.viewer-mode-toggle button:hover:not(.is-active) {
+  color: #d3c4f4;
+}
+
+.copy-markdown-button {
+  display: inline-flex;
+  min-height: 27px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 8px;
+  border: 1px solid rgba(187, 157, 255, 0.2);
+  border-radius: 7px;
+  color: #cbb8ed;
+  background: rgba(130, 97, 193, 0.1);
+  cursor: pointer;
+  font-size: 8px;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.copy-markdown-button:hover {
+  border-color: rgba(190, 168, 255, 0.4);
+  color: #eee5ff;
+  background: rgba(130, 97, 193, 0.2);
+}
+
 .markdown-viewer-meta {
   display: flex;
   min-width: 0;
   flex: 0 1 auto;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 7px;
 }
 
@@ -2193,7 +2251,8 @@ h1 {
 }
 
 .sample-blocks-toggle,
-.sample-blocks-button {
+.sample-blocks-button,
+.extract-button {
   display: inline-flex;
   min-height: 27px;
   flex: 0 0 auto;
@@ -2211,10 +2270,81 @@ h1 {
 }
 
 .sample-blocks-toggle:hover,
-.sample-blocks-button:hover {
+.sample-blocks-button:hover,
+.extract-button:hover:not(:disabled) {
   border-color: rgba(190, 168, 255, 0.38);
   color: #e5d9ff;
   background: rgba(130, 97, 193, 0.17);
+}
+
+.extract-button {
+  border-color: rgba(179, 146, 242, 0.32);
+  color: #e4d8ff;
+  background: linear-gradient(135deg, rgba(132, 98, 197, 0.28), rgba(91, 62, 137, 0.2));
+}
+
+.extract-button:disabled,
+.sample-blocks-toggle:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.extract-button--secondary {
+  border-color: rgba(187, 157, 255, 0.17);
+  color: #bca9e3;
+  background: rgba(130, 97, 193, 0.08);
+}
+
+.extract-spinner {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid rgba(231, 220, 255, 0.3);
+  border-top-color: #e5d9ff;
+  border-radius: 50%;
+  animation: extract-spin 700ms linear infinite;
+}
+
+@keyframes extract-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.provider-selector select {
+  max-width: 142px;
+  min-height: 27px;
+  padding: 4px 7px;
+  border: 1px solid rgba(187, 157, 255, 0.17);
+  border-radius: 7px;
+  color: #cbbbe9;
+  background: rgba(34, 26, 47, 0.92);
+  font: inherit;
+  font-size: 8px;
+}
+
+.provider-selector select:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.extraction-error {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(229, 139, 155, 0.16);
+  color: #e6a3b0;
+  background: rgba(115, 39, 61, 0.12);
+  font-size: 9px;
 }
 
 .sample-blocks-button {
@@ -2264,6 +2394,47 @@ h1 {
   color: var(--muted);
   font-size: 9px;
   line-height: 1.65;
+}
+
+.unified-markdown-scroll {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  scrollbar-color: rgba(176, 150, 225, 0.28) transparent;
+  scrollbar-width: thin;
+}
+
+.unified-markdown-card {
+  width: min(900px, 100%);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 24px clamp(18px, 4vw, 42px);
+  border: 1px solid rgba(206, 187, 255, 0.11);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(91, 62, 137, 0.08), transparent 34rem),
+    rgba(26, 21, 37, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+}
+
+.unified-markdown-content {
+  color: #d8d0e3;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.unified-sketch-image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 28rem;
+  margin: 14px auto;
+  border: 1px solid rgba(206, 187, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(11, 9, 18, 0.5);
+  object-fit: contain;
 }
 
 .markdown-block-list {
@@ -2558,6 +2729,8 @@ h1 {
 
 .sketch-crop-image {
   display: block;
+  width: auto;
+  height: auto;
   max-width: 100%;
   max-height: 18rem;
   margin: 2px auto 0;
@@ -2565,6 +2738,29 @@ h1 {
   border-radius: 9px;
   background: rgba(11, 9, 18, 0.5);
   object-fit: contain;
+}
+
+.crop-image-error,
+.block-empty-placeholder {
+  display: flex;
+  min-height: 88px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  border: 1px dashed rgba(215, 159, 81, 0.24);
+  border-radius: 9px;
+  color: #b7a99a;
+  background: rgba(13, 10, 17, 0.5);
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.crop-image-error strong {
+  color: #e6a3b0;
+  font-weight: 600;
 }
 
 .sketch-placeholder {
@@ -2597,7 +2793,12 @@ h1 {
 }
 
 .mermaid-scroll {
-  max-width: 100%;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 120px;
+  align-items: center;
+  justify-content: center;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 8px 0;
@@ -2607,14 +2808,17 @@ h1 {
 
 .mermaid-output {
   display: flex;
-  width: max-content;
-  min-width: 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: 120px;
+  align-items: center;
   justify-content: center;
 }
 
 .mermaid-output svg {
   display: block;
-  max-width: none;
+  width: 100%;
+  max-width: 100%;
   height: auto;
   margin: 0 auto;
 }
@@ -2627,7 +2831,11 @@ h1 {
 }
 
 .mermaid-fallback {
+  display: flex;
   max-width: 100%;
+  min-height: 120px;
+  flex-direction: column;
+  gap: 7px;
   overflow: auto;
   margin: 0;
   padding: 10px 12px;
@@ -2639,6 +2847,16 @@ h1 {
   font-size: 9px;
   line-height: 1.6;
   white-space: pre-wrap;
+}
+
+.mermaid-fallback strong {
+  color: #e6a3b0;
+  font-family: inherit;
+}
+
+.mermaid-fallback span {
+  color: #c7bdd8;
+  font-family: inherit;
 }
 
 @media (max-width: 900px) {
