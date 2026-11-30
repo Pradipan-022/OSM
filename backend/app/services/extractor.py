@@ -20,10 +20,18 @@ from .storage import MinioStorageService
 logger = logging.getLogger(__name__)
 
 EXTRACTION_PROMPT = (
-    'Extract answer sheet content in reading order. Group contiguous paragraphs '
-    'into single blocks. Types: t=text, e=LaTeX equation ($$...$$), d=Mermaid '
-    'diagram, s=freehand sketch (set m=""). Double-escape LaTeX backslashes in '
-    "JSON. Return normalized [ymin, xmin, ymax, xmax] (0-1000) for every block."
+    "Digitize ALL foreground handwritten content on this answer sheet in reading order. "
+    "Ignore faint bleed-through ink from the back of the page. "
+    "Group contiguous prose lines into single paragraph blocks.\n"
+    "Block types (t):\n"
+    '- "t": prose paragraphs, headings, numbered labels, and inline math ($...$).\n'
+    '- "e": ONLY standalone, centered/indented display equations on their own line(s), wrapped in $$...$$. NEVER create an "e" block for math already inside a "t" paragraph.\n'
+    '- "d": node-and-arrow flowcharts, trees, or state diagrams convertible to valid Mermaid syntax (e.g., graph TD). NEVER use "d" for physical drawings.\n'
+    '- "s": ANY freehand drawing, geometry figure, circuit, graph plot, or physics/biology sketch (including internal labels). Set m="" for "s".\n'
+    "Rules:\n"
+    "- Keep external paragraphs as separate \"t\" or \"e\" blocks without cutting into adjacent \"s\" drawings.\n"
+    "- Use standard JSON newlines for line breaks, and double-escape ONLY LaTeX backslashes (e.g., \\\\frac, \\\\theta, \\\\right).\n"
+    "- Return complete enclosing [ymin, xmin, ymax, xmax] integer coordinates (0-1000) with slight margin so tall symbols and arrows are never clipped."
 )
 
 _BLOCK_TYPES = {"t": "txt", "e": "eq", "d": "diag", "s": "sketch"}
