@@ -7,3 +7,4 @@ instance/
 !.env_example
 *.py[cod]
 __pycache__/
+resume_draft.txt
