@@ -6,8 +6,6 @@ OSM is a full-stack prototype for turning scanned answer sheets into structured,
 
 ## Product screenshots
 
-Add the requested PNG screenshots to `screenshots/` using these exact filenames:
-
 ### OSM1 — Initial upload
 
 Show the initial answer-sheet upload screen.
