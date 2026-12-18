@@ -112,7 +112,7 @@ From the repository root:
 
 ```bash
 uv sync
-uv run uvicorn app.main:app --reload
+uv run -m fastapi dev backend/app/main.py
 ```
 
 ### Start the frontend
